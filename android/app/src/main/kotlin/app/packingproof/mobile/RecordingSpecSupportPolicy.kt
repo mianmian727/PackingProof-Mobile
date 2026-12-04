@@ -27,6 +27,8 @@ internal object RecordingSpecSupportPolicy {
         }
         add(RecordingSpecPolicy.DEFAULT_SPEC_NAME)
         add(RecordingSpecPolicy.SMOOTH_SPEC_NAME)
+        add(RecordingSpecPolicy.COMPACT_30_SPEC_NAME)
+        add(RecordingSpecPolicy.COMPACT_15_SPEC_NAME)
     }
 }
 
