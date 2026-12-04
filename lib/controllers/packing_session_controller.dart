@@ -52,6 +52,7 @@ import '../services/session_repository.dart';
 import '../services/speech_prompt_service.dart';
 import '../services/jd_barcode_policy.dart';
 import '../services/video_watermark_service.dart';
+import '../services/volume_key_service.dart';
 
 part 'packing_session_app_support.dart';
 part 'packing_session_backup_coordinator.dart';
@@ -134,11 +135,21 @@ class PackingSessionController extends ChangeNotifier
     _cameraDiagnostics = cameraDiagnostics ?? CameraDiagnosticsService();
     _lanBackupService =
         lanBackupService ??
-        LanBackupService(
+                LanBackupService(
           platform: AppContainer.forCurrentPlatform().backup,
           logEvent: (String kind, Map<String, Object?> extra) =>
               _runtimeLog.log(kind: kind, extra: extra),
         );
+    unawaited(
+      VolumeKeyService.attach(
+        onStart: startRecording,
+        onStop: () async {
+          if (isWorking && !isBusy) {
+            await stopWork();
+          }
+        },
+      ),
+    );
   }
 
   static const Duration analysisInterval = Duration(milliseconds: 200);
