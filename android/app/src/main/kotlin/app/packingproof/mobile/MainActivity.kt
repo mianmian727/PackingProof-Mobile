@@ -2,6 +2,7 @@ package app.packingproof.mobile
 
 import android.media.AudioManager
 import android.os.Bundle
+import android.view.KeyEvent
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.plugin.common.MethodChannel
@@ -11,6 +12,8 @@ class MainActivity : FlutterActivity() {
     private var maxVolumeController: MaxVolumeController? = null
     private var systemVideoPlayerPlugin: SystemVideoPlayerPlugin? = null
     private var maxVolumeChannel: MethodChannel? = null
+    private var volumeKeyChannel: MethodChannel? = null
+    private var volumeKeyControlEnabled = false
     private var lanBackupPlugin: LanBackupPlugin? = null
     private var videoExportPlugin: VideoExportPlugin? = null
     private var recordingThumbnailPlugin: RecordingThumbnailPlugin? = null
@@ -95,6 +98,38 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        volumeKeyChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "app.packingproof.mobile/volume_keys",
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setEnabled" -> {
+                        volumeKeyControlEnabled =
+                            call.argument<Boolean>("enabled") == true
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (volumeKeyControlEnabled) {
+            val action = when (event.keyCode) {
+                KeyEvent.KEYCODE_VOLUME_UP -> "start"
+                KeyEvent.KEYCODE_VOLUME_DOWN -> "stop"
+                else -> null
+            }
+            if (action != null) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    volumeKeyChannel?.invokeMethod("volumeKey", action)
+                }
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onRequestPermissionsResult(
@@ -113,6 +148,8 @@ class MainActivity : FlutterActivity() {
         continuousCameraPlugin = null
         maxVolumeChannel?.setMethodCallHandler(null)
         maxVolumeChannel = null
+        volumeKeyChannel?.setMethodCallHandler(null)
+        volumeKeyChannel = null
         maxVolumeController?.dispose()
         maxVolumeController = null
         systemVideoPlayerPlugin?.dispose()
