@@ -15,6 +15,8 @@ internal object RecordingSpecPolicy {
     const val DEFAULT_SPEC_NAME = "hd1080p30"
     const val SMOOTH_SPEC_NAME = "smooth720p30"
     const val UHD_SPEC_NAME = "uhd4k30"
+    const val COMPACT_30_SPEC_NAME = "compact540p30"
+    const val COMPACT_15_SPEC_NAME = "compact540p15"
 
     val UHD = RecordingSpec(
         videoWidth = 3840,
@@ -37,16 +39,34 @@ internal object RecordingSpecPolicy {
         avcBitRate = 6_000_000,
         hevcBitRate = 4_500_000,
     )
+    val COMPACT_30 = RecordingSpec(
+        videoWidth = 960,
+        videoHeight = 540,
+        fps = 30,
+        avcBitRate = 2_500_000,
+        hevcBitRate = 1_800_000,
+    )
+    val COMPACT_15 = RecordingSpec(
+        videoWidth = 960,
+        videoHeight = 540,
+        fps = 15,
+        avcBitRate = 1_300_000,
+        hevcBitRate = 1_000_000,
+    )
 
     fun resolveName(name: String?): String = when (name?.trim()?.lowercase()) {
         UHD_SPEC_NAME, "4k", "4k30", "2160p30" -> UHD_SPEC_NAME
         SMOOTH_SPEC_NAME, "720p30", "smooth" -> SMOOTH_SPEC_NAME
+        COMPACT_30_SPEC_NAME, "540p30", "540p" -> COMPACT_30_SPEC_NAME
+        COMPACT_15_SPEC_NAME, "540p15" -> COMPACT_15_SPEC_NAME
         else -> DEFAULT_SPEC_NAME
     }
 
     fun resolve(name: String?): RecordingSpec = when (resolveName(name)) {
         UHD_SPEC_NAME -> UHD
         SMOOTH_SPEC_NAME -> SMOOTH
+        COMPACT_30_SPEC_NAME -> COMPACT_30
+        COMPACT_15_SPEC_NAME -> COMPACT_15
         else -> HD
     }
 }
